@@ -61,9 +61,8 @@ class RequestDetailsPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Selector<InspectorController, bool>(
                     selector: (_, controller) => controller.isDarkMode,
-                    builder: (context, isDarkMode, _) => SearchWidget(
-                      isDarkMode: isDarkMode,
-                    ),
+                    builder: (context, isDarkMode, _) =>
+                        SearchWidget(isDarkMode: isDarkMode),
                   ),
                   Expanded(
                     child: _buildRequestDetails(context, selectedRequest),
@@ -91,89 +90,106 @@ class RequestDetailsPage extends StatelessWidget {
         var timeAndUrlText = 'Sent at: $sentTimeText';
 
         if (request.receivedTime != null) {
-          final receivedTimeText =
-              InspectorHelper.extractTimeText(request.receivedTime!);
+          final receivedTimeText = InspectorHelper.extractTimeText(
+            request.receivedTime!,
+          );
           final durationText = InspectorHelper.calculateDuration(
-              request.sentTime, request.receivedTime!);
+            request.sentTime,
+            request.receivedTime!,
+          );
           timeAndUrlText +=
               '\nReceived at: $receivedTimeText\nDuration: $durationText';
         }
 
         timeAndUrlText += '\n\nURL: ${request.url}';
 
-        final timeAndUrlMatches =
-            SearchHelper.findMatches(text: timeAndUrlText, query: query).length;
+        final timeAndUrlMatches = SearchHelper.findMatches(
+          text: timeAndUrlText,
+          query: query,
+        ).length;
         final timeAndUrlOffset = currentOffset;
         currentOffset += timeAndUrlMatches;
 
         final headersPretty = request.headers != null
             ? JsonPrettyConverter().convert(request.headers)
             : '';
-        final headersMatches =
-            SearchHelper.findMatches(text: headersPretty, query: query).length;
+        final headersMatches = SearchHelper.findMatches(
+          text: headersPretty,
+          query: query,
+        ).length;
         final headersOffset = currentOffset;
         currentOffset += headersMatches;
 
         final queryParamsPretty = request.queryParameters != null
             ? JsonPrettyConverter().convert(request.queryParameters)
             : '';
-        final queryParamsMatches =
-            SearchHelper.findMatches(text: queryParamsPretty, query: query)
-                .length;
+        final queryParamsMatches = SearchHelper.findMatches(
+          text: queryParamsPretty,
+          query: query,
+        ).length;
         final queryParamsOffset = currentOffset;
         currentOffset += queryParamsMatches;
 
         final requestBodyPretty = request.requestBody != null
             ? JsonPrettyConverter().convert(request.requestBody)
             : '';
-        final requestBodyMatches =
-            SearchHelper.findMatches(text: requestBodyPretty, query: query)
-                .length;
+        final requestBodyMatches = SearchHelper.findMatches(
+          text: requestBodyPretty,
+          query: query,
+        ).length;
         final requestBodyOffset = currentOffset;
         currentOffset += requestBodyMatches;
 
         final graphqlVarsPretty = request.graphqlRequestVars != null
             ? JsonPrettyConverter().convert(request.graphqlRequestVars)
             : '';
-        final graphqlVarsMatches =
-            SearchHelper.findMatches(text: graphqlVarsPretty, query: query)
-                .length;
+        final graphqlVarsMatches = SearchHelper.findMatches(
+          text: graphqlVarsPretty,
+          query: query,
+        ).length;
         final graphqlVarsOffset = currentOffset;
         currentOffset += graphqlVarsMatches;
 
         final responseBodyPretty = request.responseBody != null
             ? JsonPrettyConverter().convert(request.responseBody)
             : '';
-        final responseBodyMatches =
-            SearchHelper.findMatches(text: responseBodyPretty, query: query)
-                .length;
+        final responseBodyMatches = SearchHelper.findMatches(
+          text: responseBodyPretty,
+          query: query,
+        ).length;
         final responseBodyOffset = currentOffset;
         currentOffset += responseBodyMatches;
 
         return Selector<InspectorController, int>(
           selector: (_, controller) => controller.currentMatchIndex,
           builder: (context, currentMatchIndex, _) {
-            final isHeadersActive = currentMatchIndex >= headersOffset &&
+            final isHeadersActive =
+                currentMatchIndex >= headersOffset &&
                 currentMatchIndex < headersOffset + headersMatches;
             final isQueryParamsActive =
                 currentMatchIndex >= queryParamsOffset &&
-                    currentMatchIndex < queryParamsOffset + queryParamsMatches;
+                currentMatchIndex < queryParamsOffset + queryParamsMatches;
             final isRequestBodyActive =
                 currentMatchIndex >= requestBodyOffset &&
-                    currentMatchIndex < requestBodyOffset + requestBodyMatches;
-            final isGraphqlActive = currentMatchIndex >= graphqlVarsOffset &&
+                currentMatchIndex < requestBodyOffset + requestBodyMatches;
+            final isGraphqlActive =
+                currentMatchIndex >= graphqlVarsOffset &&
                 currentMatchIndex < graphqlVarsOffset + graphqlVarsMatches;
-            final isResponseBodyActive = currentMatchIndex >=
-                    responseBodyOffset &&
+            final isResponseBodyActive =
+                currentMatchIndex >= responseBodyOffset &&
                 currentMatchIndex < responseBodyOffset + responseBodyMatches;
 
             return ListView(
-              padding:
-                  const EdgeInsets.only(left: 12.0, right: 12.0, bottom: 96.0),
+              padding: const EdgeInsets.only(
+                left: 12.0,
+                right: 12.0,
+                bottom: 96.0,
+              ),
               children: [
                 _buildExpandableSection(
                   context: context,
-                  txtCopy: JsonPrettyConverter().convert(request.url),
+                  txtCopy: request.url,
+                  copyName: 'URL',
                   titleWidget: _buildRequestNameAndStatus(
                     method: request.requestMethod,
                     requestName: request.requestName,
@@ -194,6 +210,7 @@ class RequestDetailsPage extends StatelessWidget {
                   _buildExpandableSection(
                     context: context,
                     txtCopy: headersPretty,
+                    copyName: 'Headers',
                     title: 'Headers',
                     children: _buildDataBlock(
                       request.headers,
@@ -208,6 +225,7 @@ class RequestDetailsPage extends StatelessWidget {
                   _buildExpandableSection(
                     context: context,
                     txtCopy: queryParamsPretty,
+                    copyName: 'Query Parameters',
                     title: 'Query Parameters',
                     children: _buildDataBlock(
                       request.queryParameters,
@@ -223,6 +241,7 @@ class RequestDetailsPage extends StatelessWidget {
                   _buildExpandableSection(
                     context: context,
                     txtCopy: requestBodyPretty,
+                    copyName: 'Request Body',
                     title:
                         'Request Body${request.requestBody is FormData ? " (Form Data)" : ""}',
                     children: _buildDataBlock(
@@ -239,6 +258,7 @@ class RequestDetailsPage extends StatelessWidget {
                   _buildExpandableSection(
                     context: context,
                     txtCopy: graphqlVarsPretty,
+                    copyName: 'GraphQL Request Vars',
                     title: 'GraphQL Request Vars',
                     children: _buildDataBlock(
                       request.graphqlRequestVars,
@@ -253,6 +273,7 @@ class RequestDetailsPage extends StatelessWidget {
                   _buildExpandableSection(
                     context: context,
                     txtCopy: responseBodyPretty,
+                    copyName: 'Response Body',
                     title: 'Response Body',
                     children: _buildDataBlock(
                       request.responseBody,
@@ -278,24 +299,25 @@ class RequestDetailsPage extends StatelessWidget {
     required BuildContext context,
     String? title,
     required String txtCopy,
+
+    /// Names the section in the copy icon's tooltip ("Copy [copyName]").
+    required String copyName,
     Widget? titleWidget,
     required List<Widget> children,
     bool initiallyExpanded = true,
   }) {
     final theme = Theme.of(context);
-    final cardColor = theme.cardColor;
     final borderColor = theme.dividerColor;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: cardColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor.withOpacity(0.3)),
+          border: Border.all(color: borderColor.withAlpha(77)),
           boxShadow: [
             BoxShadow(
-              color: theme.shadowColor.withOpacity(0.05),
+              color: theme.shadowColor.withAlpha(13),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -318,7 +340,8 @@ class RequestDetailsPage extends StatelessWidget {
             title: Row(
               children: [
                 Expanded(
-                  child: titleWidget ??
+                  child:
+                      titleWidget ??
                       Text(
                         title ?? '',
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -326,14 +349,31 @@ class RequestDetailsPage extends StatelessWidget {
                         ),
                       ),
                 ),
-                InkWell(
-                  child: const Icon(Icons.copy, color: Colors.grey, size: 20),
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: txtCopy));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Copied to clipboard')),
-                    );
-                  },
+                // The copy icon sits inside the tile's header, so without its
+                // own semantics node its label and tap merge into the header's
+                // node, and screen readers and UI automation tools can't reach
+                // it. The tooltip is excluded so the name isn't read twice.
+                Tooltip(
+                  message: 'Copy $copyName',
+                  excludeFromSemantics: true,
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    label: 'Copy $copyName',
+                    child: InkWell(
+                      child: const Icon(
+                        Icons.copy,
+                        color: Colors.grey,
+                        size: 20,
+                      ),
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: txtCopy));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Copied to clipboard')),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -448,8 +488,10 @@ class RequestDetailsPage extends StatelessWidget {
     var currentOffset = matchIndexOffset;
 
     for (final line in lines) {
-      final matchesCount =
-          SearchHelper.findMatches(text: line, query: searchQuery).length;
+      final matchesCount = SearchHelper.findMatches(
+        text: line,
+        query: searchQuery,
+      ).length;
 
       children.add(
         Padding(

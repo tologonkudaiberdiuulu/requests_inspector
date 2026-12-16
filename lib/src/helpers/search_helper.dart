@@ -7,9 +7,9 @@ class SearchHelper {
       return [];
     }
 
-    final searchText =  text.toLowerCase();
+    final searchText = text.toLowerCase();
     final searchQuery = query.toLowerCase();
-    
+
     final matches = <SearchMatch>[];
     var startIndex = 0;
 
@@ -17,11 +17,8 @@ class SearchHelper {
       final index = searchText.indexOf(searchQuery, startIndex);
       if (index == -1) break;
 
-      matches.add(SearchMatch(
-        start: index,
-        end: index + searchQuery.length,
-      ));
-      startIndex = index + 1;
+      matches.add(SearchMatch(start: index, end: index + searchQuery.length));
+      startIndex = index + searchQuery.length;
     }
 
     return matches;
@@ -39,4 +36,3 @@ class SearchMatch {
   @override
   String toString() => 'SearchMatch(start: $start, end: $end)';
 }
-
