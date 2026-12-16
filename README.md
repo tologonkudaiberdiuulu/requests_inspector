@@ -55,6 +55,8 @@ void main() {
 }
 ```
 
+Wrap the whole `MaterialApp` like this rather than adding `RequestsInspector` in `MaterialApp.builder`: that way the system back button (Android, browser) closes the inspector instead of the page behind it.
+
 ### 1\. RESTful API:
 
 #### Using `Dio`, pass by `RequestsInspectorInterceptor()` to `Dio.interceptors` and we are good to go 🎉️🎉️.
@@ -90,7 +92,7 @@ Future<List<Post>> fetchPosts() async {
   final params = {'userId': 1};
 
   final response = await dio.get(
-    '[https://jsonplaceholder.typicode.com/posts](https://jsonplaceholder.typicode.com/posts)',
+    'https://jsonplaceholder.typicode.com/posts',
     queryParameters: params,
   );
 
@@ -101,7 +103,7 @@ Future<List<Post>> fetchPosts() async {
     RequestDetails(
       requestName: 'Posts',
       requestMethod: RequestMethod.GET,
-      url: '[https://jsonplaceholder.typicode.com/posts](https://jsonplaceholder.typicode.com/posts)',
+      url: 'https://jsonplaceholder.typicode.com/posts',
       queryParameters: params,
       statusCode: response.statusCode ?? 0,
       responseBody: response.data,
@@ -117,7 +119,7 @@ b. Using `RequestsInspectorInterceptor`.
 ```dart
 Future<List<Post>> fetchPosts() async {
   final dio = Dio()..interceptors.add(RequestsInspectorInterceptor());
-  final response = await dio.get('[https://jsonplaceholder.typicode.com/posts](https://jsonplaceholder.typicode.com/posts)');
+  final response = await dio.get('https://jsonplaceholder.typicode.com/posts');
 
   final postsMap = response.data as List;
   final posts = postsMap.map((postMap) => Post.fromMap(postMap)).toList();
@@ -128,7 +130,7 @@ Future<List<Post>> fetchPosts() async {
 
 ### Finaly, `Shake` your phone to get the `Inspector`
 
-\<img src = "https://raw.githubusercontent.com/Abdelazeem777/requests\_inspector/main/images/mobile\_list.jpg" width ="280" /\> \<img src = "https://raw.githubusercontent.com/Abdelazeem777/requests\_inspector/main/images/mobile\_request.jpg" width ="280" /\>
+<img src="https://raw.githubusercontent.com/Abdelazeem777/requests_inspector/main/images/mobile_list.jpg" width="280"/> <img src="https://raw.githubusercontent.com/Abdelazeem777/requests_inspector/main/images/mobile_request.jpg" width="280"/>
 
 ---
 
@@ -140,14 +142,13 @@ you jus need to wrap your normal `HttpLink` with our `GraphQLInspectorLink` and 
 **Example:**
 
 ```dart
- Future<List<Post>> fetchPostsGraphQlUsingGraphQLFlutterInterceptor() async {
- Future<List<Post>> fetchPostsGraphQlUsingGraphQLFlutterInterceptor() async {
+Future<List<Post>> fetchPostsGraphQlUsingGraphQLFlutterInterceptor() async {
   final client = GraphQLClient(
     cache: GraphQLCache(),
     link: Link.split(
       (request) => request.isSubscription,
       GraphQLInspectorLink(WebSocketLink('ws://graphqlzero.almansi.me/api')),
-      GraphQLInspectorLink(HttpLink('[https://graphqlzero.almansi.me/api](https://graphqlzero.almansi.me/api)')),
+      GraphQLInspectorLink(HttpLink('https://graphqlzero.almansi.me/api')),
     ),
   );
   const query = r'''query {
@@ -202,7 +203,7 @@ Widget build(BuildContext context) {
 
 - Second, just enable it from Inspector and it will stop all your requests and responses.
 
-\<img src="https://raw.githubusercontent.com/Abdelazeem777/requests\_inspector/main/images/stopper\_feature.gif" width="280"/\>
+<img src="https://raw.githubusercontent.com/Abdelazeem777/requests_inspector/main/images/stopper_feature.gif" width="280"/>
 
 ---
 
@@ -216,7 +217,7 @@ So you can specify `showInspectorOn` with `ShowInspectorOn.LongPress`.
 void main() {
   runApp(const RequestsInspector(
     enabled: true,
-    showInspectorOn: ShowInspectorOn.LongPress
+    showInspectorOn: ShowInspectorOn.LongPress,
     child: MyApp(),
   ));
 }
@@ -370,7 +371,7 @@ To add yourself as a contributor, simply follow the contribution guidelines and 
 - [x] Click to Copy Content of each section.
 - [ ] Add search inside the request details page.
 - [ ] Add Http Interceptor.
-- [ ] 'WillPopScope' is deprecated and shouldn't be used. Use PopScope instead. The Android predictive back feature will not work with WillPopScope.
+- [ ] Android predictive back. The back button closes the inspector, but a predictive back swipe while a page is pushed in your app pops that hidden page and leaves the inspector open (known limitation).
 
 ---
 

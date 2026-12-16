@@ -6,7 +6,7 @@ import 'shared_widgets/inspector_dialog_text_field.dart';
 
 class RequestStopperEditorDialog extends StatefulWidget {
   const RequestStopperEditorDialog({super.key, RequestDetails? requestDetails})
-      : _requestDetails = requestDetails;
+    : _requestDetails = requestDetails;
 
   final RequestDetails? _requestDetails;
 
@@ -104,8 +104,10 @@ class _RequestStopperEditorDialogState
           ),
           const Text('URL: '),
           const SizedBox(height: 4.0),
+          // The fields get the initial values: a rebuild must not replace
+          // what the user is typing with a re-formatted copy of it.
           InspectorDialogTextField(
-            text: _newRequestDetails?.url ?? '',
+            text: widget._requestDetails?.url ?? '',
             onChanged: (value) =>
                 _newRequestDetails = _newRequestDetails?.copyWith(url: value),
           ),
@@ -113,44 +115,46 @@ class _RequestStopperEditorDialogState
           const Text('Headers: '),
           const SizedBox(height: 4.0),
           InspectorDialogTextField(
-            text: JsonPrettyConverter().convert(_newRequestDetails?.headers),
+            text: JsonPrettyConverter().convert(
+              widget._requestDetails?.headers,
+            ),
             onChanged: (value) =>
                 _newRequestDetails = _newRequestDetails?.copyWith(
-              headers: JsonPrettyConverter().deconvertFrom(
-                value,
-                _newRequestDetails?.headers.runtimeType.toString(),
-              ),
-            ),
+                  headers: JsonPrettyConverter().deconvertFrom(
+                    value,
+                    _newRequestDetails?.headers.runtimeType.toString(),
+                  ),
+                ),
           ),
           const SizedBox(height: 16.0),
           const Text('Query Parameters: '),
           const SizedBox(height: 4.0),
           InspectorDialogTextField(
             text: JsonPrettyConverter().convert(
-              _newRequestDetails?.queryParameters,
+              widget._requestDetails?.queryParameters,
             ),
             onChanged: (value) =>
                 _newRequestDetails = _newRequestDetails?.copyWith(
-              queryParameters: JsonPrettyConverter().deconvertFrom(
-                value,
-                _newRequestDetails?.queryParameters.runtimeType.toString(),
-              ),
-            ),
+                  queryParameters: JsonPrettyConverter().deconvertFrom(
+                    value,
+                    _newRequestDetails?.queryParameters.runtimeType.toString(),
+                  ),
+                ),
           ),
           const SizedBox(height: 16.0),
           const Text('Request Body: '),
           const SizedBox(height: 4.0),
           InspectorDialogTextField(
             text: JsonPrettyConverter().convert(
-              _newRequestDetails?.requestBody,
+              widget._requestDetails?.requestBody,
             ),
             onChanged: (value) =>
                 _newRequestDetails = _newRequestDetails?.copyWith(
-              requestBody: JsonPrettyConverter().deconvertFrom(
-                value,
-                _newRequestDetails?.requestBody.runtimeType.toString(),
-              ),
-            ),
+                  requestBody: JsonPrettyConverter().deconvertFrom(
+                    value,
+                    _newRequestDetails?.requestBody.runtimeType.toString(),
+                  ),
+                ),
           ),
           const SizedBox(height: 8.0),
         ],

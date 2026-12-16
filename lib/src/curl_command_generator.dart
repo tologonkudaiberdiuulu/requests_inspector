@@ -11,16 +11,13 @@ class CurlCommandGenerator {
   CurlCommandGenerator(this.details);
 
   String generate() {
-    StringBuffer curlCommand = StringBuffer("curl -X ");
+    StringBuffer curlCommand = StringBuffer("curl ");
 
     // Adding Method Type
     _addMethodType(curlCommand);
 
-    // Adding URL
+    // Adding URL (with its query parameters)
     _addURL(curlCommand);
-
-    // Adding Query Parameters
-    _addQueryParameters(curlCommand);
 
     // Adding Headers
     _addHeaders(curlCommand);
@@ -37,60 +34,69 @@ class CurlCommandGenerator {
   void _addMethodType(StringBuffer curlCommand) {
     switch (details.requestMethod) {
       case RequestMethod.GET:
-        curlCommand.write("GET ");
+        curlCommand.write("-X GET ");
         break;
       case RequestMethod.POST:
-        curlCommand.write("POST ");
+        curlCommand.write("-X POST ");
         break;
       case RequestMethod.PATCH:
-        curlCommand.write("PATCH ");
+        curlCommand.write("-X PATCH ");
         break;
       case RequestMethod.PUT:
-        curlCommand.write("PUT ");
+        curlCommand.write("-X PUT ");
         break;
       case RequestMethod.DELETE:
-        curlCommand.write("DELETE ");
+        curlCommand.write("-X DELETE ");
+        break;
+      case RequestMethod.HEAD:
+        // With `-X HEAD`, curl waits for a response body that never comes.
+        curlCommand.write("-I ");
+        break;
+      case RequestMethod.OPTIONS:
+        curlCommand.write("-X OPTIONS ");
         break;
       default:
         throw Exception("Invalid Request Method");
     }
   }
 
+  /// Quotes [value] as a single POSIX shell word: `'` becomes `'\''`.
+  static String _quote(String value) => "'${value.replaceAll("'", r"'\''")}'";
+
   void _addURL(StringBuffer curlCommand) {
-    curlCommand.write('"${details.url}');
+    curlCommand.write('${_quote('${details.url}${_queryString()}')} ');
   }
 
   void _addHeaders(StringBuffer curlCommand) {
     if (details.headers != null) {
       details.headers.forEach((key, value) {
         if (key == 'content-length') return;
-        curlCommand.write('-H "$key: $value" ');
+        curlCommand.write('-H ${_quote('$key: $value')} ');
       });
     }
   }
 
-  void _addQueryParameters(StringBuffer curlCommand) {
-    if (details.queryParameters != null && details.queryParameters.isNotEmpty) {
-      StringBuffer paramString = StringBuffer("?");
-      details.queryParameters.forEach((key, value) {
-        paramString.write(
-          "${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(value.toString())}&",
-        );
-      });
-      String paramStringFinal = paramString.toString();
-      paramStringFinal = paramStringFinal.substring(
-        0,
-        paramStringFinal.length - 1,
-      ); // remove last &
-      curlCommand.write(paramStringFinal);
+  String _queryString() {
+    if (details.queryParameters == null || details.queryParameters.isEmpty) {
+      return '';
     }
-
-    curlCommand.write('" ');
+    final params = <String>[];
+    details.queryParameters.forEach((key, value) {
+      params.add(
+        "${Uri.encodeQueryComponent(key)}=${Uri.encodeQueryComponent(value.toString())}",
+      );
+    });
+    return '?${params.join('&')}';
   }
 
+  // `--data-raw` and `--form-string` (unlike `-d` and `-F`) send a value that
+  // starts with `@` as is, instead of reading the local file it names.
   void _addRequestBody(StringBuffer curlCommand) {
+    // curl can't send a body with `-I` (HEAD).
+    if (details.requestMethod == RequestMethod.HEAD) return;
     if (details.requestBody != null) {
-      String contentType = details.headers?['content-type'] ??
+      String contentType =
+          details.headers?['content-type'] ??
           details.headers?['Content-Type'] ??
           '';
       if (contentType.contains('application/x-www-form-urlencoded')) {
@@ -105,21 +111,25 @@ class CurlCommandGenerator {
           0,
           bodyString.length - 1,
         ); // Remove last &
-        curlCommand.write("-d '$bodyString' ");
+        curlCommand.write("--data-raw ${_quote(bodyString)} ");
       } else if (contentType.contains('multipart/form-data')) {
         if (details.requestBody is FormData) {
           FormData formData = details.requestBody as FormData;
           for (var mapEntry in formData.fields) {
-            curlCommand.write("-F '${mapEntry.key}=${mapEntry.value}' ");
+            curlCommand.write(
+              "--form-string ${_quote('${mapEntry.key}=${mapEntry.value}')} ",
+            );
           }
 
           for (var file in formData.files) {
             String fileName = file.value.filename ?? 'file';
-            curlCommand.write("-F '${file.key}=@$fileName' ");
+            curlCommand.write("-F ${_quote('${file.key}=@$fileName')} ");
           }
         }
       } else {
-        curlCommand.write("-d '${jsonEncode(details.requestBody)}' ");
+        final body = details.requestBody;
+        final bodyString = body is String ? body : jsonEncode(body);
+        curlCommand.write("--data-raw ${_quote(bodyString)} ");
       }
     }
   }

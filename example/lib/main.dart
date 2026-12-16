@@ -56,7 +56,7 @@ class _MyAppState extends State<MyApp> {
           leading: InkWell(
             child: const Padding(
               padding: EdgeInsets.all(8.0),
-              child: Icon(Icons.refresh),
+              child: Icon(Icons.refresh, semanticLabel: 'Refresh'),
             ),
             onTap: () {
               setState(() => isLoading = true);
@@ -128,7 +128,7 @@ Future<List<Post>> fetchPostsUsingInterceptor() async {
       headers: {
         'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-                '(KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
+            '(KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36',
         'Accept': 'application/json, text/plain, */*',
         'Accept-Language': 'en-US,en;q=0.9',
       },
@@ -142,8 +142,9 @@ Future<List<Post>> fetchPostsUsingInterceptor() async {
     // The request does no need the body, but added for TESTING
   );
 
-  final posts =
-      List.from(response.data['posts']).map((e) => Post.fromMap(e)).toList();
+  final posts = List.from(
+    response.data['posts'],
+  ).map((e) => Post.fromMap(e)).toList();
 
   return posts;
 }
@@ -162,9 +163,7 @@ Future<List<Post>> fetchPostsGraphQlUsingGraphQLFlutterInterceptor() async {
   }
 ''';
 
-  final options = QueryOptions(
-    document: gql(query),
-  );
+  final options = QueryOptions(document: gql(query));
   final result = await client.query(options);
   if (result.hasException) {
     log(result.exception.toString());
@@ -176,7 +175,7 @@ Future<List<Post>> fetchPostsGraphQlUsingGraphQLFlutterInterceptor() async {
 }
 
 Future<List<Post>>
-    fetchPostsGraphQlWithVariablesUsingGraphQLFlutterInterceptor() async {
+fetchPostsGraphQlWithVariablesUsingGraphQLFlutterInterceptor() async {
   final client = GraphQLClient(
     cache: GraphQLCache(),
     link: GraphQLInspectorLink(HttpLink('https://graphqlzero.almansi.me/api')),
@@ -191,10 +190,7 @@ Future<List<Post>>
   }
 ''';
 
-  final options = QueryOptions(
-    document: gql(query),
-    variables: variables,
-  );
+  final options = QueryOptions(document: gql(query), variables: variables);
   final result = await client.query(options);
   if (result.hasException) {
     log(result.exception.toString());
@@ -231,10 +227,10 @@ Future<FormData> _getDummyFormData(final Dio dio) async {
   return formData;
 }
 
-/// Gets Flutter logo image in bytes from the server
+/// Gets an image (the package logo) in bytes from the server
 Future<List<int>?> _getFlutterImageBytes(final Dio dio) async {
   const imageUrl =
-      "https://storage.googleapis.com/cms-storage-bucket/0dbfcc7a59cd1cf16282.png";
+      "https://raw.githubusercontent.com/Abdelazeem777/requests_inspector/main/images/logo_with_text_right.png";
   final imgResp = await dio.get<List<int>>(
     imageUrl,
     options: Options(responseType: ResponseType.bytes),
@@ -249,11 +245,7 @@ class Post {
   final String title;
   final String body;
 
-  Post({
-    required this.id,
-    required this.title,
-    required this.body,
-  });
+  Post({required this.id, required this.title, required this.body});
 
   Post copyWith({int? id, String? title, String? body}) {
     return Post(
